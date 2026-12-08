@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sugarcane Report</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* ================= HEADER ================= */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .page-header .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .page-header .header-icon {
+            width: 56px;
+            height: 56px;
+            background: #4a7c4e;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(74, 124, 78, 0.25);
+        }
+        .page-header .header-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: #ffffff;
+        }
+        .page-header .header-text .header-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+            margin: 0;
+        }
+        .page-header .header-text .header-subtitle {
+            font-size: 13px;
+            color: #5a5a5a;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .btn-dashboard-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2d24;
+            background: #e3ecf9;
+            border: 1px solid #d4e0f2;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            white-space: nowrap;
+        }
+        .btn-dashboard-pill:hover {
+            background: #d4e0f2;
+            box-shadow: 0 3px 10px rgba(31, 45, 36, 0.08);
+        }
+        .btn-dashboard-pill:active { transform: translateY(1px); }
+        .btn-dashboard-pill svg { width: 16px; height: 16px; fill: #1f2d24; }
+
+        /* ============================================= */
+
+        h2 { color: #2E7D32; margin-top: 30px; }
+        h3 { color: #1B5E20; margin-top: 20px; }
+
+        /* ============ INLINE FILTER BAR ============ */
+        .filter-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            background: #f9f5eb;
+            border: 1px solid #e8dfc8;
+            border-radius: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #5a4a3a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+        }
+        .filter-group label svg {
+            width: 14px;
+            height: 14px;
+            fill: #4a7c4e;
+        }
+
+        /* --- Common style for all three inputs (farmer + dates) --- */
+        .filter-group select,
+        .filter-group input[type="date"] {
+            height: 44px;
+            padding: 0 12px;
+            border: 1.5px solid #d9ceb8;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            font-weight: 500;
+            color: #333;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+        .filter-group select:focus,
+        .filter-group input[type="date"]:focus {
+            border-color: #4a7c4e;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 124, 78, 0.15);
+        }
+
+        /* Farmer & FY dropdowns */
+        .filter-group.farmer-group select {
+            width: 200px;
+            cursor: pointer;
+        }
+        .filter-group.fy-group select {
+            width: 220px;
+            cursor: pointer;
+        }
+
+        /* Date inputs — same height as dropdown, compact width */
+        .filter-group.date-group input[type="date"] {
+            width: 165px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Action buttons — aligned with the inputs */
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .filter-actions .btn {
+            height: 44px;
+            padding: 0 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            box-sizing: border-box;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #388E3C;
+            box-shadow: 0 3px 10px rgba(76, 175, 80, 0.3);
+        }
+        .btn-success {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #1976D2;
+            box-shadow: 0 3px 10px rgba(33, 150, 243, 0.3);
+        }
+        /* ============================================= */
+
+        .flash-messages {
+            margin: 15px 0;
+            padding: 12px 18px;
+            border-radius: 6px;
+            background: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+            color: #2E7D32;
+        }
+        .flash-messages.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+            color: #c62828;
+        }
+        .report-section {
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin: 15px 0;
+        }
+        table th {
+            background: #2E7D32;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        table tr:nth-child(even) { background: #f8f9fa; }
+        table tr:hover { background: #e8f5e9; }
+        .summary-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #4CAF50;
+        }
+        .summary-item .label {
+            font-size: 12px;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-item .value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2E7D32;
+            margin-top: 5px;
+        }
+        .summary-item .value.negative { color: #f44336; }
+        .table-container { overflow-x: auto; margin: 15px 0; }
+        .summary-grid-final {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .summary-item-final {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #4CAF50;
+        }
+        .summary-item-final .label {
+            font-size: 12px;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-item-final .value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        .summary-item-final .value.positive { color: #2E7D32; }
+        .summary-item-final .value.negative { color: #d32f2f; }
+        .text-center { text-align: center; padding: 40px 20px; color: #888; }
+        .text-center p { font-size: 18px; }
+        .font-large { font-size: 24px; font-weight: bold; }
+        .mt-30 { margin-top: 30px; }
+        .pt-15 { padding-top: 15px; }
+        .border-top { border-top: 2px solid #4CAF50; }
+        .color-orange { color: #FF9800; }
+        .color-purple { color: #9C27B0; }
+        .bg-light-green { background: #E8F5E9; }
+        .bg-orange { background: #FFF3E0; }
+        .bg-purple { background: #F3E5F5; }
+        .text-right { text-align: right; }
+        .fw-bold { font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .btn-dashboard-pill { align-self: flex-start; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-group.farmer-group select,
+            .filter-group.fy-group select,
+            .filter-group.date-group input[type="date"] { width: 100%; }
+            .filter-actions { flex-direction: column; }
+            .filter-actions .btn { width: 100%; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .summary-grid-final { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ================= HEADER ================= -->
+        <div class="page-header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 4h16v2H4V4zm0 4h16v2H4V8zm0 4h12v2H4v-2zm0 4h16v2H4v-2z"/>
+                    </svg>
+                </div>
+                <div class="header-text">
+                    <div class="header-title">Sugarcane Report</div>
+                    <div class="header-subtitle">
+                        View sugarcane transactions, expenses, and farmer final share
+                        {% if current_sugarcane_fy and current_sugarcane_fy.sc_fy_mode == 'harvest_offset' and current_sugarcane_fy.last_harvest_str %}
+                            &middot; FY starts {{ current_sugarcane_fy.offset_days }} days after last harvest ({{ current_sugarcane_fy.last_harvest_str }})
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ url_for('home') }}" class="btn-dashboard-pill">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                Dashboard
+            </a>
+        </div>
+        <!-- ============================================== -->
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-messages {% if category == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ============ INLINE FILTER BAR ============ -->
+        <form method="POST" action="{{ url_for('sugarcane_report') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="filter-bar">
+
+                <!-- Farmer -->
+                <div class="filter-group farmer-group">
+                    <label for="farmer">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                        Farmer
+                    </label>
+                    <select name="farmer" id="farmer" required>
+                        <option value="">-- Select --</option>
+                        {% for farmer in farmers %}
+                            <option value="{{ farmer }}" {% if farmer == selected_farmer %}selected{% endif %}>
+                                {{ farmer }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Sugarcane Financial Year -->
+                <div class="filter-group fy-group">
+                    <label for="fy">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+                        </svg>
+                        Sugarcane FY ({{ fy_settings.sc_label }})
+                    </label>
+                    <select name="fy" id="fy">
+                        <option value="all" {% if selected_fy == 'all' %}selected{% endif %}>-- All Time --</option>
+                        <option value="" {% if not selected_fy %}selected{% endif %}>-- Custom Dates --</option>
+                        {% for o in fy_options_sugarcane %}
+                            <option value="{{ o.value }}" data-from="{{ o.from }}" data-to="{{ o.to }}" {% if selected_fy|string == o.value|string %}selected{% endif %}>
+                                {{ o.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- From Date -->
+                <div class="filter-group date-group">
+                    <label for="from_date">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                        </svg>
+                        From Date
+                    </label>
+                    <input type="date" name="from_date" id="from_date"
+                           value="{{ from_date if from_date else '' }}">
+                </div>
+
+                <!-- To Date -->
+                <div class="filter-group date-group">
+                    <label for="to_date">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                        </svg>
+                        To Date
+                    </label>
+                    <input type="date" name="to_date" id="to_date"
+                           value="{{ to_date if to_date else '' }}">
+                </div>
+
+                <!-- Actions -->
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Generate</button>
+                    {% if selected_farmer %}
+                        <a href="{{ url_for('download_sugarcane_pdf') }}?farmer={{ selected_farmer|urlencode }}{% if from_date %}&from_date={{ from_date }}{% endif %}{% if to_date %}&to_date={{ to_date }}{% endif %}"
+                           class="btn btn-success">📄 PDF</a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+        <!-- ============================================== -->
+
+        <!-- Report Content -->
+        {% if selected_farmer %}
+            <div class="report-section">
+                <h2>Report for: {{ selected_farmer }}
+                    {% if from_date or to_date %}
+                        <span style="font-size: 14px; color: #666; font-weight: 500;">
+                            {% if from_date and to_date %}
+                                ({{ from_date }} to {{ to_date }})
+                            {% elif from_date %}
+                                (From {{ from_date }})
+                            {% elif to_date %}
+                                (Up to {{ to_date }})
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                </h2>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="label">Total Harvest Revenue</div>
+                        <div class="value">{{ s_amount|format_currency }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Total Net Weight</div>
+                        <div class="value">{{ s_net_wet|format_number }} Quintal</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Total Expenses</div>
+                        <div class="value">{{ total_expenses|format_currency }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Net Price</div>
+                        <div class="value">{{ net_price|format_currency }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Farmer Share</div>
+                        <div class="value {% if farmer_share < 0 %}negative{% endif %}">
+                            {{ farmer_share|format_currency }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sugarcane Transactions -->
+                {% if sugarcane_transactions %}
+                    <h3>Sugarcane Transactions</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Slip No</th>
+                                    <th>Vehicle</th>
+                                    <th>Contractor</th>
+                                    <th>Net Wet (Quintal)</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                    <th>Transport</th>
+                                    <th>Harvesting</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in sugarcane_transactions %}
+                                    <tr>
+                                        <td>{{ t[0].strftime('%Y-%m-%d') if t[0] else '' }}</td>
+                                        <td>{{ t[1] }}</td>
+                                        <td>{{ t[2] }}</td>
+                                        <td>{{ t[3] }}</td>
+                                        <td>{{ t[4]|format_number if t[4] else '0' }}</td>
+                                        <td>{{ t[5]|format_number if t[5] else '0' }}</td>
+                                        <td>{{ t[6]|format_number if t[6] else '0' }}</td>
+                                        <td>{{ t[8]|format_number if t[8] else '0' }}</td>
+                                        <td>{{ t[10]|format_number if t[10] else '0' }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+                <!-- Fertilizer Transactions -->
+                {% if fertilizer_transactions %}
+                    <h3 class="color-orange">Fertilizer Transactions</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in fertilizer_transactions %}
+                                    <tr>
+                                        <td>{{ t[0].strftime('%Y-%m-%d') if t[0] else '' }}</td>
+                                        <td>{{ t[1] }}</td>
+                                        <td>{{ t[2]|format_number if t[2] else '0' }}</td>
+                                        <td>{{ t[3]|format_currency if t[3] else 'Rs. 0.00' }}</td>
+                                        <td>{{ t[4]|format_currency if t[4] else 'Rs. 0.00' }}</td>
+                                    </tr>
+                                {% endfor %}
+                                <tr class="fw-bold bg-orange">
+                                    <td colspan="4" class="text-right">Total:</td>
+                                    <td>{{ f_total|format_currency }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+                <!-- Medicine Transactions -->
+                {% if medicine_transactions %}
+                    <h3 class="color-purple">Medicine Transactions</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Medicine</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in medicine_transactions %}
+                                    <tr>
+                                        <td>{{ t[0].strftime('%Y-%m-%d') if t[0] else '' }}</td>
+                                        <td>{{ t[1] }}</td>
+                                        <td>{{ t[2]|format_number if t[2] else '0' }}</td>
+                                        <td>{{ t[3]|format_currency if t[3] else 'Rs. 0.00' }}</td>
+                                        <td>{{ t[4]|format_currency if t[4] else 'Rs. 0.00' }}</td>
+                                    </tr>
+                                {% endfor %}
+                                <tr class="fw-bold bg-purple">
+                                    <td colspan="4" class="text-right">Total:</td>
+                                    <td>{{ m_total|format_currency }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+
+                <!-- Financial Summary -->
+                <div class="summary-box bg-light-green mt-30">
+                    <h3>Financial Summary</h3>
+                    <div class="summary-grid-final">
+                        <div class="summary-item-final">
+                            <div class="label">Total Harvest Revenue</div>
+                            <div class="value positive">{{ s_amount|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Transport Charges</div>
+                            <div class="value">{{ s_t_amt|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Fertilizer Expenses</div>
+                            <div class="value">{{ f_total|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Medicine Expenses</div>
+                            <div class="value">{{ m_total|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Total Expenses</div>
+                            <div class="value negative">{{ total_expenses|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Net Price</div>
+                            <div class="value positive">{{ net_price|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Quarter Share (1/4)</div>
+                            <div class="value">{{ quarter_share|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final">
+                            <div class="label">Half Harvest</div>
+                            <div class="value">{{ half_harvest|format_currency }}</div>
+                        </div>
+                        <div class="summary-item-final border-top pt-15" style="grid-column: 1 / -1;">
+                            <div class="label" style="font-size: 16px; font-weight: bold;">Farmer Final Share</div>
+                            {% if farmer_share < 0 %}
+                                <div class="value negative font-large">
+                                    {{ farmer_share|format_currency }}
+                                    <span style="font-size: 14px; display: block; color: #d32f2f;">⚠️ Farmer owes this amount</span>
+                                </div>
+                            {% else %}
+                                <div class="value positive font-large">
+                                    {{ farmer_share|format_currency }}
+                                    <span style="font-size: 14px; display: block; color: #2E7D32;">✅ Farmer receives this amount</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center">
+                <p>Please select a farmer to generate the report.</p>
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        (function () {
+            var fySelect = document.getElementById('fy');
+            var fromInput = document.getElementById('from_date');
+            var toInput = document.getElementById('to_date');
+            if (fySelect && fromInput && toInput) {
+                fySelect.addEventListener('change', function () {
+                    var opt = fySelect.options[fySelect.selectedIndex];
+                    fromInput.value = opt && opt.dataset && opt.dataset.from ? opt.dataset.from : '';
+                    toInput.value = opt && opt.dataset && opt.dataset.to ? opt.dataset.to : '';
+                });
+                [fromInput, toInput].forEach(function (inp) {
+                    inp.addEventListener('input', function () {
+                        fySelect.value = '';
+                    });
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

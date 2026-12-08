@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fertilizer Purchase List - Agriculture Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f5f7f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 24px 0;
+            color: #1f2937;
+        }
+        .list-shell {
+            max-width: 1360px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 28px 32px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+        }
+        .list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #dcedc8;
+            margin-bottom: 24px;
+        }
+        .list-title-wrap h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #2e7d32;
+            margin: 0 0 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .list-title-wrap p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.92rem;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-add-new {
+            background: #4caf50;
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .btn-add-new:hover {
+            background: #3d8b40;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-home-top {
+            background: #6c757d;
+            color: #ffffff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-home-top:hover {
+            background: #5a6268;
+            color: #ffffff;
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #4caf50;
+            padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        .kpi-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #2e7d32;
+            line-height: 1.2;
+        }
+        .kpi-value small {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+            margin-left: 4px;
+        }
+        .kpi-value.date-val {
+            font-size: 1.25rem;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+        .purchase-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: #ffffff;
+        }
+        .purchase-table thead th {
+            background: #4caf50;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 13px 12px;
+            text-align: left;
+            white-space: nowrap;
+            border: none;
+        }
+        .purchase-table tbody td {
+            padding: 12px;
+            border-bottom: 1px solid #eceff1;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .purchase-table tbody tr:hover {
+            background: #f9fbf9;
+        }
+        .purchase-table tfoot td {
+            background: #e8f5e9;
+            border-top: 2px solid #2e7d32;
+            padding: 13px 12px;
+            font-weight: 700;
+            color: #111827;
+            white-space: nowrap;
+        }
+        .name-cell {
+            font-weight: 700;
+            color: #111827;
+        }
+        .unit-pill {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+            font-size: 0.78rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #eef3ea;
+            color: #2f5325;
+            border: 1px solid #c7d9bf;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+        .timestamp-cell {
+            font-size: 0.82rem;
+            color: #4b5563;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        .bill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+        .bill-link:hover {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+        .no-bill {
+            color: #9ca3af;
+            font-size: 0.85rem;
+        }
+        .record-count {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.88rem;
+            margin-top: 18px;
+        }
+        .back-home-wrap {
+            text-align: center;
+            margin-top: 14px;
+        }
+        .back-home-link {
+            color: #2e7d32;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .back-home-link:hover {
+            text-decoration: underline;
+            color: #1b5e20;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: #6b7280;
+        }
+        @media (max-width: 992px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 576px) {
+            .list-shell {
+                padding: 18px 14px;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set ns = namespace(total_amount=0.0, total_qty=0.0, total_rate=0.0) %}
+    {% for p in purchases %}
+        {% set ns.total_amount = ns.total_amount + (p[7] or 0)|float %}
+        {% set ns.total_qty = ns.total_qty + (p[4] or 0)|float %}
+        {% set ns.total_rate = ns.total_rate + (p[5] or 0)|float %}
+    {% endfor %}
+
+    <div class="container-fluid px-3">
+        <div class="list-shell">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category in ['error', 'danger'] else 'warning' }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="list-header">
+                <div class="list-title-wrap">
+                    <h1><i class="bi bi-clipboard2-check-fill"></i> Fertilizer Purchase List</h1>
+                    <p>View all fertilizer purchase records</p>
+                </div>
+                <div class="header-actions">
+                    <a href="{{ url_for('fertilizer_purchase_form') }}" class="btn-add-new">
+                        <i class="bi bi-plus-lg"></i> Add New
+                    </a>
+                    <a href="{{ url_for('home') }}" class="btn-home-top">
+                        <i class="bi bi-house-door-fill"></i> Home
+                    </a>
+                </div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Records</div>
+                    <div class="kpi-value">{{ purchases|length }}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Amount</div>
+                    <div class="kpi-value">Rs. {{ "{:,.2f}".format(ns.total_amount) }}</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Quantity</div>
+                    <div class="kpi-value">{{ "%.2f"|format(ns.total_qty) }} <small>units</small></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Latest Purchase</div>
+                    <div class="kpi-value date-val">{{ purchases[0][1] if purchases else '-' }}</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="purchase-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Permit No</th>
+                            <th>Farmer Name</th>
+                            <th>Product Name</th>
+                            <th>Qty</th>
+                            <th>Unit</th>
+                            <th>Rate (Rs.)</th>
+                            <th>Amount (Rs.)</th>
+                            <th>Bill</th>
+                            <th>Entered By</th>
+                            <th>Entered At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if purchases %}
+                            {% for p in purchases %}
+                                <tr>
+                                    <td>{{ p[0] }}</td>
+                                    <td>{{ p[1] }}</td>
+                                    <td>{{ p[2] or '-' }}</td>
+                                    <td>{{ p[9] or '-' }}</td>
+                                    <td class="name-cell">{{ p[3] }}</td>
+                                    <td>{{ "%.2f"|format((p[4] or 0)|float) }}</td>
+                                    <td><span class="unit-pill">{{ p[6] or '-' }}</span></td>
+                                    <td>Rs. {{ "{:,.2f}".format((p[5] or 0)|float) }}</td>
+                                    <td>Rs. {{ "{:,.2f}".format((p[7] or 0)|float) }}</td>
+                                    <td>
+                                        {% if p[8] %}
+                                            {% set bill_href = p[8] if p[8].startswith('/static/') else '/static/uploads/bills/' + p[8].lstrip('/') %}
+                                            <a href="{{ bill_href }}" target="_blank" rel="noopener noreferrer" class="bill-link">
+                                                <i class="bi bi-file-earmark-text"></i> View Bill
+                                            </a>
+                                        {% else %}
+                                            <span class="no-bill">No bill</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if p[10] %}
+                                            <span class="user-pill"><i class="bi bi-person-check-fill"></i> {{ p[10] }}</span>
+                                        {% else %}
+                                            <span class="no-bill">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="timestamp-cell">{{ p[11] or '-' }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="12" class="empty-state">No fertilizer purchase records found yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                    {% if purchases %}
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="text-end">Grand Total:</td>
+                            <td>{{ "%.2f"|format(ns.total_qty) }}</td>
+                            <td></td>
+                            <td>Rs. {{ "{:,.2f}".format(ns.total_rate) }}</td>
+                            <td>Rs. {{ "{:,.2f}".format(ns.total_amount) }}</td>
+                            <td colspan="3"></td>
+                        </tr>
+                    </tfoot>
+                    {% endif %}
+                </table>
+            </div>
+
+            <div class="record-count">Showing {{ purchases|length }} record(s)</div>
+            <div class="back-home-wrap">
+                <a href="{{ url_for('home') }}" class="back-home-link">&larr; Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

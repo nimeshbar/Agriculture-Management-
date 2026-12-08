@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('hi') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('tractor_page_title', 'ट्रैक्टर संचालन') }} — Tractor Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --paper: #EBE3CC;
+            --card: #FBF8EE;
+            --ink: #26301E;
+            --ink-soft: #5B6350;
+            --ink-faint: #8C9078;
+            --green: #3F6B33;
+            --green-deep: #294A20;
+            --gold: #B9860F;
+            --rule: #C7BC94;
+            --rule-soft: #D9D0AE;
+            --shadow-card: 0 10px 24px -8px rgba(38,48,30,0.18), 0 2px 6px rgba(38,48,30,0.06);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
+            color: var(--ink);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 24px 20px 60px;
+            background-color: var(--paper);
+            background-image:
+                repeating-linear-gradient(0deg, rgba(38,48,30,0.05) 0px, rgba(38,48,30,0.05) 1px, transparent 1px, transparent 38px),
+                radial-gradient(ellipse at top left, rgba(255,255,255,0.5), transparent 55%);
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        /* flash */
+        .alert-container { position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 420px; width: calc(100% - 40px); display: flex; flex-direction: column; gap: 10px; }
+        .alert { padding: 14px 18px; border-radius: var(--radius-md); border-left: 5px solid; display: flex; gap: 12px; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.12); font-size: 14px; background: #fff; transition: opacity .4s, transform .4s; }
+        .alert.success { border-color: var(--green); background: #f0fdf4; color: var(--green-deep); }
+        .alert.error, .alert.danger { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+        .alert.warning { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+        .alert .close { margin-left: auto; background: none; border: none; cursor: pointer; font-size: 16px; color: inherit; opacity: .6; }
+        .alert.removing { opacity: 0; transform: translateX(60px); }
+
+        /* header */
+        .page-header {
+            background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-md);
+            box-shadow: var(--shadow-card); padding: 22px 26px 22px 34px; margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 11px;
+            background-image: linear-gradient(var(--rule) 50%, transparent 50%);
+            background-size: 100% 10px; opacity: .6;
+        }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .icon-tile { width: 46px; height: 46px; background: var(--green); color: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 6px 16px rgba(63,107,51,0.25); }
+        .page-header h1 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+        .page-header .sub { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
+        .btn-dash { display: inline-flex; align-items: center; gap: 8px; background: #eef2f7; color: var(--ink); text-decoration: none; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; transition: all .25s; }
+        .btn-dash:hover { background: #dfe6ee; transform: translateX(-3px); }
+        .btn-dash.btn-primary:hover { background: var(--green-deep); color: #fff; }
+
+        /* cards */
+        .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-md); box-shadow: var(--shadow-card); margin-bottom: 20px; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 24px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+        .card-head h2 { font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .card-head h2 i { color: var(--green); }
+        .card-head .note { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-soft); }
+        .card-body { padding: 20px 24px 24px; }
+
+        .editing-banner { background: #fff6d6; border: 1px solid #e6c866; color: #7a5b00; border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+        /* form */
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 22px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+        .form-group label .req { color: #dc2626; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 9px 12px; border: 1px solid var(--rule); border-radius: var(--radius-sm);
+            font-size: 14px; font-family: inherit; background: #fff; color: var(--ink); transition: all .2s;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,107,51,0.12); }
+        .form-actions { display: flex; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; text-decoration: none; transition: all .25s; }
+        .btn-primary { background: var(--green); color: #fff; box-shadow: 0 6px 16px rgba(63,107,51,0.25); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(63,107,51,0.3); }
+        .btn-light { background: #eef2f7; color: var(--ink-soft); }
+        .btn-light:hover { background: #dfe6ee; }
+
+        /* table */
+        .table-wrap { overflow-x: auto; }
+        table.entries { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.entries th { background: #efe8d2; text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; border-bottom: 2px solid var(--rule); white-space: nowrap; }
+        table.entries td { padding: 9px 12px; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; }
+        table.entries tbody tr:hover { background: rgba(63,107,51,0.04); }
+        table.entries tr.is-editing { background: #fff6d6; }
+        .num { text-align: right; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; }
+        .btn-edit { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #e8f1e4; color: var(--green-deep); text-decoration: none; font-size: 12px; font-weight: 600; border: 1px solid #cfe0c8; transition: all .2s; }
+        .btn-edit:hover { background: var(--green); color: #fff; }
+
+        .empty { text-align: center; padding: 44px 20px; color: var(--ink-faint); }
+        .empty i { font-size: 44px; margin-bottom: 12px; display: block; }
+        .empty small { display: block; font-size: 12px; margin-top: 4px; }
+
+        @media (max-width: 800px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 520px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .page-header h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    {% set can_admin_edit = is_admin if is_admin is defined else (current_user and current_user.is_admin) %}
+    {% set active_edit = edit_entry if (edit_entry and can_admin_edit) else none %}
+
+    <!-- Flash messages -->
+    <div class="alert-container" id="alertContainer">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="alert {{ category }}" data-ms="{% if category == 'success' %}3500{% else %}12000{% endif %}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% elif category in ('error','danger') %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button type="button" class="close" aria-label="Close">&times;</button>
+            </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        {% set cur_next = request.full_path.rstrip('?') if request.query_string else request.path %}
+        <header class="page-header">
+            <div class="header-left">
+                <div class="icon-tile"><i class="fas fa-tractor"></i></div>
+                <div>
+                    <h1>{{ t('tractor_page_title', 'ट्रैक्टर संचालन') }}</h1>
+                    <div class="sub">{{ t('tractor_page_sub', 'Tractor Operation Entry — Record timing, rates & reasons') }}</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <a href="{{ url_for('set_language', lang_code='en', next=cur_next) }}" class="btn-dash{% if lang != 'hi' %} btn-primary{% endif %}">EN</a>
+                <a href="{{ url_for('set_language', lang_code='hi', next=cur_next) }}" class="btn-dash{% if lang == 'hi' %} btn-primary{% endif %}">हिन्दी</a>
+                <a href="{{ url_for('home') }}" class="btn-dash"><i class="fas fa-home"></i> {{ t('dashboard', 'Dashboard') }}</a>
+            </div>
+        </header>
+
+        <!-- Form -->
+        <section class="card" id="form">
+            <div class="card-head">
+                <h2>
+                    <i class="fas fa-{% if active_edit %}pen-to-square{% else %}circle-plus{% endif %}"></i>
+                    {% if active_edit %}{{ t('tractor_edit_entry', 'प्रविष्टि सुधारें') }}{% else %}{{ t('tractor_new_entry', 'नई प्रविष्टि') }}{% endif %}
+                </h2>
+                <span class="note">{{ t('tractor_required_note', 'All fields marked * are required') }}</span>
+            </div>
+            <div class="card-body">
+                {% if active_edit %}
+                <div class="editing-banner">
+                    <i class="fas fa-pen"></i>
+                    आप प्रविष्टि #{{ active_edit.id }} ({{ active_edit.date_str }} · {{ active_edit.name }}) बदल रहे हैं।
+                </div>
+                {% endif %}
+
+                <form method="POST"
+                      action="{% if active_edit %}{{ url_for('update_tractor', entry_id=active_edit.id) }}{% else %}{{ url_for('insert_tractor') }}{% endif %}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="sdate"><i class="fas fa-calendar"></i> {{ t('date_label', 'तारीख') }} <span class="req">*</span></label>
+                            <input type="date" id="sdate" name="sdate" required
+                                   value="{{ active_edit.date_val if active_edit else today }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="name_batayidar"><i class="fas fa-user"></i> {{ t('tractor_farmer', 'बटाईदार का नाम') }} <span class="req">*</span></label>
+                            <select id="name_batayidar" name="name_batayidar" required>
+                                <option value="">— {{ t('tractor_farmer', 'नाम चुनें') }} —</option>
+                                {% for n in names %}
+                                <option value="{{ n }}" {% if active_edit and active_edit.name == n %}selected{% endif %}>{{ n }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="crop"><i class="fas fa-seedling"></i> {{ t('tractor_crop', 'फसल') }} <span class="req">*</span></label>
+                            <select id="crop" name="crop" required>
+                                <option value="">— {{ t('tractor_crop', 'फसल चुनें') }} —</option>
+                                {% for c in crops %}
+                                <option value="{{ c }}" {% if active_edit and active_edit.crop == c %}selected{% endif %}>{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="start_time"><i class="fas fa-clock"></i> {{ t('tractor_start', 'प्रारंभ समय') }} <span class="req">*</span></label>
+                            <input type="time" id="start_time" name="start_time" required
+                                   value="{{ active_edit.start_val if active_edit else '08:00' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stop_time"><i class="fas fa-stop"></i> {{ t('tractor_stop', 'समाप्ति समय') }} <span class="req">*</span></label>
+                            <input type="time" id="stop_time" name="stop_time" required
+                                   value="{{ active_edit.stop_val if active_edit else '17:00' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rate"><i class="fas fa-indian-rupee-sign"></i> {{ t('tractor_rate', 'दर (₹/घंटा)') }} <span class="req">*</span></label>
+                            <input type="number" step="0.01" min="0" id="rate" name="rate" required
+                                   placeholder="500"
+                                   value="{% if active_edit %}{{ active_edit.rate }}{% endif %}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reason"><i class="fas fa-note-sticky"></i> {{ t('tractor_reason', 'कारण') }} <span class="req">*</span></label>
+                            <select id="reason" name="reason" required>
+                                <option value="">— {{ t('tractor_reason', 'कारण चुनें') }} —</option>
+                                {% for value, label in reason_options %}
+                                <option value="{{ value }}" {% if active_edit and active_edit.reason == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-floppy-disk"></i> {% if active_edit %}{{ t('tractor_update', 'अपडेट करें') }}{% else %}{{ t('tractor_save', 'सहेजें') }}{% endif %}
+                        </button>
+                        {% if active_edit %}
+                        <a href="{{ url_for('tractor_form') }}" class="btn btn-light"><i class="fas fa-xmark"></i> {{ t('cancel', 'रद्द करें') }}</a>
+                        {% else %}
+                        <button type="reset" class="btn btn-light"><i class="fas fa-rotate-left"></i> {{ t('tractor_reset', 'रीसेट करें') }}</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Previous entries -->
+        <section class="card">
+            <div class="card-head">
+                <h2><i class="fas fa-list-ul"></i> {{ t('tractor_prev_entries', 'पिछली प्रविष्टियाँ') }}</h2>
+                <span class="note">{{ entries|length }} records</span>
+            </div>
+
+            {% if entries %}
+            <div class="table-wrap">
+                <table class="entries">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>{{ t('date_label', 'तारीख') }}</th>
+                            <th>{{ t('tractor_farmer', 'बटाईदार') }}</th>
+                            <th>{{ t('tractor_crop', 'फसल') }}</th>
+                            <th>{{ t('tractor_start', 'प्रारंभ') }}</th>
+                            <th>{{ t('tractor_stop', 'समाप्ति') }}</th>
+                            <th class="num">{{ t('tractor_duration', 'समय') }}</th>
+                            <th class="num">{{ t('tractor_rate', 'दर') }}</th>
+                            <th class="num">{{ t('tractor_amount', 'राशि') }}</th>
+                            <th>{{ t('tractor_reason', 'कारण') }}</th>
+                            {% if can_admin_edit %}
+                            <th></th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in entries %}
+                        <tr class="{% if active_edit and active_edit.id == e.id %}is-editing{% endif %}">
+                            <td>{{ loop.index }}</td>
+                            <td>{{ e.date_str }}</td>
+                            <td>{{ e.name }}</td>
+                            <td>{{ e.crop }}</td>
+                            <td>{{ e.start }}</td>
+                            <td>{{ e.stop }}</td>
+                            <td class="num">{{ e.duration }}</td>
+                            <td class="num">{{ '{:,.2f}'.format(e.rate) }}</td>
+                            <td class="num">{{ '{:,.2f}'.format(e.amount) }}</td>
+                            <td>{{ e.reason }}</td>
+                            {% if can_admin_edit %}
+                            <td>
+                                <a class="btn-edit" href="{{ url_for('tractor_form', edit=e.id) }}#form">
+                                    <i class="fas fa-pen"></i> {{ t('tractor_edit_btn', 'सुधारें') }}
+                                </a>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty">
+                <i class="fas fa-inbox"></i>
+                {{ t('tractor_no_entries', 'कोई प्रविष्टि नहीं मिली') }}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script>
+        function closeAlert(el) {
+            if (!el) return;
+            el.classList.add('removing');
+            setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+        }
+        document.querySelectorAll('.alert').forEach(function(a) {
+            var closeBtn = a.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() { closeAlert(a); });
+            }
+            setTimeout(function() { closeAlert(a); }, parseInt(a.dataset.ms, 10) || 5000);
+        });
+    </script>
+</body>
+</html>
